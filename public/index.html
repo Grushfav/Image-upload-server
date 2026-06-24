@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image Upload Tester</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0f1419;
+      --panel: #1a2332;
+      --panel-2: #243044;
+      --text: #e7eef7;
+      --muted: #9fb0c5;
+      --accent: #f6821f;
+      --accent-2: #ff9f43;
+      --ok: #3ddc84;
+      --err: #ff6b6b;
+      --border: #334155;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+      font-family: Inter, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(246, 130, 31, 0.18), transparent 28%),
+        radial-gradient(circle at top right, rgba(61, 220, 132, 0.12), transparent 24%),
+        var(--bg);
+      color: var(--text);
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 20px 48px;
+    }
+
+    header {
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.8rem, 3vw, 2.4rem);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      max-width: 760px;
+      line-height: 1.5;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: rgba(26, 35, 50, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .card h2 {
+      margin: 0 0 16px;
+      font-size: 1.05rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    .dropzone {
+      border: 2px dashed #51627a;
+      border-radius: 16px;
+      padding: 28px 18px;
+      text-align: center;
+      background: rgba(36, 48, 68, 0.55);
+      transition: 0.2s ease;
+      cursor: pointer;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(246, 130, 31, 0.08);
+    }
+
+    .dropzone strong { color: var(--accent-2); }
+
+    .file-meta {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      font-size: 0.92rem;
+      line-height: 1.6;
+      display: none;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover:not(:disabled) { transform: translateY(-1px); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #111;
+    }
+
+    .secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .steps {
+      display: grid;
+      gap: 12px;
+    }
+
+    .step {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: var(--panel-2);
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #334155;
+      color: var(--muted);
+    }
+
+    .badge.ok { background: rgba(61, 220, 132, 0.18); color: var(--ok); }
+    .badge.err { background: rgba(255, 107, 107, 0.18); color: var(--err); }
+    .badge.run { background: rgba(246, 130, 31, 0.18); color: var(--accent-2); }
+
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: #d7e3f4;
+      max-height: 180px;
+      overflow: auto;
+    }
+
+    .preview {
+      margin-top: 16px;
+      display: none;
+    }
+
+    .preview img {
+      width: 100%;
+      max-height: 320px;
+      object-fit: contain;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #0b1017;
+    }
+
+    .link-row {
+      margin-top: 10px;
+      word-break: break-all;
+      font-size: 0.88rem;
+    }
+
+    .link-row a { color: var(--accent-2); }
+
+    .hint {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .status-bar {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      display: none;
+    }
+
+    .status-bar.ok {
+      display: block;
+      background: rgba(61, 220, 132, 0.12);
+      border: 1px solid rgba(61, 220, 132, 0.35);
+      color: var(--ok);
+    }
+
+    .status-bar.err {
+      display: block;
+      background: rgba(255, 107, 107, 0.12);
+      border: 1px solid rgba(255, 107, 107, 0.35);
+      color: #ffb4b4;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Image Upload Tester</h1>
+      <p class="subtitle">
+        Simulates the real client flow: request a presigned URL from the Worker, then upload the image directly to Backblaze B2.
+      </p>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Configuration</h2>
+        <form id="configForm" autocomplete="off" onsubmit="return false">
+
+        <label for="workerUrl">Worker URL</label>
+        <input id="workerUrl" type="text" />
+
+        <label for="apiKey">Upload API Key</label>
+        <input id="apiKey" type="password" placeholder="Bearer token for /upload-url" autocomplete="off" />
+
+        <label for="prefix">Object prefix</label>
+        <input id="prefix" type="text" value="email" />
+        </form>
+
+        <div id="dropzone" class="dropzone">
+          <div><strong>Choose an image</strong> or drag and drop here</div>
+          <div class="hint">JPEG, PNG, WebP, GIF, AVIF, HEIC. Max 10 MB.</div>
+          <input id="fileInput" type="file" accept="image/*" hidden />
+        </div>
+
+        <div id="fileMeta" class="file-meta"></div>
+
+        <div class="actions">
+          <button id="runBtn" class="primary" disabled>Run full upload test</button>
+          <button id="resetBtn" class="secondary" type="button">Reset</button>
+        </div>
+
+        <div id="statusBar" class="status-bar"></div>
+      </section>
+
+      <section class="card">
+        <h2>Live flow</h2>
+        <div class="steps">
+          <div class="step">
+            <div class="step-head">
+              <strong>Step 1 · Request presigned URL</strong>
+              <span id="step1Badge" class="badge">Waiting</span>
+            </div>
+            <pre id="step1Log">No request yet.</pre>
+          </div>
+          <div class="step">
+            <div class="step-head">
+              <strong>Step 2 · PUT file to Backblaze</strong>
+              <span id="step2Badge" class="badge">Waiting</span>
+            </div>
+            <pre id="step2Log">No upload yet.</pre>
+          </div>
+          <div class="step">
+            <div class="step-head">
+              <strong>Step 3 · Verify public URL</strong>
+              <span id="step3Badge" class="badge">Waiting</span>
+            </div>
+            <pre id="step3Log">No verification yet.</pre>
+          </div>
+        </div>
+
+        <div id="preview" class="preview">
+          <img id="previewImg" alt="Uploaded preview" />
+          <div class="link-row">
+            Public URL:
+            <a id="publicLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <p class="hint">
+      If Step 2 fails with a CORS error, add a CORS rule on your Backblaze bucket allowing browser PUT uploads from this origin.
+    </p>
+  </div>
+
+  <script>
+    const MAX_BYTES = 10 * 1024 * 1024;
+    const allowedTypes = new Set([
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/gif",
+      "image/avif",
+      "image/heic",
+      "image/heif",
+    ]);
+
+    const workerUrlInput = document.getElementById("workerUrl");
+    const apiKeyInput = document.getElementById("apiKey");
+    const prefixInput = document.getElementById("prefix");
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    const fileMeta = document.getElementById("fileMeta");
+    const runBtn = document.getElementById("runBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const statusBar = document.getElementById("statusBar");
+    const preview = document.getElementById("preview");
+    const previewImg = document.getElementById("previewImg");
+    const publicLink = document.getElementById("publicLink");
+
+    const step1Badge = document.getElementById("step1Badge");
+    const step2Badge = document.getElementById("step2Badge");
+    const step3Badge = document.getElementById("step3Badge");
+    const step1Log = document.getElementById("step1Log");
+    const step2Log = document.getElementById("step2Log");
+    const step3Log = document.getElementById("step3Log");
+
+    let selectedFile = null;
+
+    workerUrlInput.value = window.location.origin;
+    apiKeyInput.value = sessionStorage.getItem("uploadApiKey") || "";
+
+    function setBadge(el, text, kind) {
+      el.textContent = text;
+      el.className = "badge" + (kind ? " " + kind : "");
+    }
+
+    function setStatus(message, kind) {
+      statusBar.textContent = message;
+      statusBar.className = "status-bar" + (kind ? " " + kind : "");
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function updateFileMeta() {
+      if (!selectedFile) {
+        fileMeta.style.display = "none";
+        runBtn.disabled = true;
+        return;
+      }
+
+      fileMeta.style.display = "block";
+      fileMeta.innerHTML =
+        "<strong>Selected:</strong> " + selectedFile.name + "<br>" +
+        "<strong>Type:</strong> " + selectedFile.type + "<br>" +
+        "<strong>Size:</strong> " + formatBytes(selectedFile.size) + " (" + selectedFile.size + " bytes)";
+      runBtn.disabled = false;
+    }
+
+    function chooseFile(file) {
+      if (!file) return;
+
+      if (!allowedTypes.has(file.type)) {
+        setStatus("Unsupported image type: " + file.type, "err");
+        return;
+      }
+
+      if (file.size <= 0 || file.size > MAX_BYTES) {
+        setStatus("File must be between 1 byte and 10 MB.", "err");
+        return;
+      }
+
+      selectedFile = file;
+      setStatus("", "");
+      updateFileMeta();
+    }
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", () => chooseFile(fileInput.files[0]));
+
+    dropzone.addEventListener("dragover", (event) => {
+      event.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+
+    dropzone.addEventListener("drop", (event) => {
+      event.preventDefault();
+      dropzone.classList.remove("dragover");
+      chooseFile(event.dataTransfer.files[0]);
+    });
+
+    function resetSteps() {
+      setStatus("", "");
+      preview.style.display = "none";
+
+      setBadge(step1Badge, "Waiting");
+      setBadge(step2Badge, "Waiting");
+      setBadge(step3Badge, "Waiting");
+      step1Log.textContent = "No request yet.";
+      step2Log.textContent = "No upload yet.";
+      step3Log.textContent = "No verification yet.";
+    }
+
+    function resetFlow() {
+      selectedFile = null;
+      fileInput.value = "";
+      updateFileMeta();
+      resetSteps();
+    }
+
+    resetBtn.addEventListener("click", resetFlow);
+
+    async function runTest() {
+      const file = selectedFile;
+      if (!file) return;
+
+      const workerUrl = workerUrlInput.value.replace(/\/$/, "");
+      const apiKey = apiKeyInput.value.trim();
+      const prefix = prefixInput.value.trim() || "email";
+
+      sessionStorage.setItem("uploadApiKey", apiKey);
+
+      resetSteps();
+      runBtn.disabled = true;
+
+      try {
+        if (!apiKey) {
+          throw new Error("Upload API key is required.");
+        }
+
+        setBadge(step1Badge, "Running", "run");
+        const requestBody = {
+          contentType: file.type,
+          contentLength: file.size,
+          prefix,
+        };
+
+        step1Log.textContent =
+          "POST " + workerUrl + "/upload-url\n\n" +
+          JSON.stringify(requestBody, null, 2);
+
+        const presignResponse = await fetch(workerUrl + "/upload-url", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + apiKey,
+          },
+          body: JSON.stringify(requestBody),
+        });
+
+        const presignPayload = await presignResponse.json();
+        if (!presignResponse.ok) {
+          throw new Error(presignPayload.error || "Failed to get upload URL.");
+        }
+
+        setBadge(step1Badge, "Done", "ok");
+        step1Log.textContent += "\n\nResponse:\n" + JSON.stringify(presignPayload, null, 2);
+
+        setBadge(step2Badge, "Running", "run");
+        step2Log.textContent =
+          "PUT " + presignPayload.uploadUrl + "\n\n" +
+          "Headers:\n" + JSON.stringify(presignPayload.headers, null, 2);
+
+        const uploadResponse = await fetch(presignPayload.uploadUrl, {
+          method: "PUT",
+          headers: presignPayload.headers,
+          body: file,
+        });
+
+        if (!uploadResponse.ok) {
+          const errorText = await uploadResponse.text();
+          throw new Error("Backblaze upload failed (" + uploadResponse.status + "): " + errorText);
+        }
+
+        setBadge(step2Badge, "Done", "ok");
+        step2Log.textContent += "\n\nStatus: " + uploadResponse.status + " " + uploadResponse.statusText;
+
+        setBadge(step3Badge, "Running", "run");
+        step3Log.textContent = "Checking " + presignPayload.publicUrl;
+
+        previewImg.src = presignPayload.publicUrl + "?t=" + Date.now();
+        publicLink.href = presignPayload.publicUrl;
+        publicLink.textContent = presignPayload.publicUrl;
+        preview.style.display = "block";
+
+        const previewLoaded = await new Promise((resolve) => {
+          previewImg.onload = () => resolve(true);
+          previewImg.onerror = () => resolve(false);
+        });
+
+        if (previewLoaded) {
+          setBadge(step3Badge, "Done", "ok");
+          step3Log.textContent = "Image loaded successfully from Backblaze.";
+          setStatus("Upload test completed successfully.", "ok");
+        } else {
+          setBadge(step3Badge, "Done", "ok");
+          step3Log.textContent =
+            "Upload succeeded (HTTP 200), but the image is not publicly viewable.\n" +
+            "Your bucket is private. For email images, run:\n" +
+            "node scripts/set-b2-bucket-public.mjs";
+          setStatus(
+            "Upload succeeded. Make the bucket public to preview images in a browser.",
+            "ok",
+          );
+        }
+      } catch (error) {
+        let message = error instanceof Error ? error.message : String(error);
+        if (message === "Failed to fetch") {
+          message =
+            "Browser blocked the Backblaze upload (usually CORS). Run: node scripts/setup-b2-cors.mjs";
+        }
+        if (step1Badge.textContent === "Running") setBadge(step1Badge, "Failed", "err");
+        if (step2Badge.textContent === "Running") setBadge(step2Badge, "Failed", "err");
+        if (step3Badge.textContent === "Running") setBadge(step3Badge, "Failed", "err");
+        setStatus(message, "err");
+        if (step2Badge.textContent === "Failed") {
+          step2Log.textContent += "\n\nError: " + message;
+        }
+      } finally {
+        runBtn.disabled = !selectedFile;
+      }
+    }
+
+    runBtn.addEventListener("click", runTest);
+  </script>
+</body>
+</html>
